@@ -1,0 +1,38 @@
+name: Site Watch
+
+on:
+  schedule:
+    - cron: '4,19,34,49 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency: site-watch
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: state-${{ github.run_id }}
+          restore-keys: state-
+      - name: Look at every site
+        run: python3 watch.py
+        env:
+          SITES: ${{ secrets.SITES }}
+          GH_TOKEN: ${{ secrets.WATCH_TOKEN }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: state.json
+          key: state-${{ github.run_id }}
+      - name: Keep the schedule switched on
+        run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/watch.yml/enable
+        env:
+          GH_TOKEN: ${{ github.token }}
