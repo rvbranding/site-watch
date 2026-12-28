@@ -49,6 +49,11 @@ def main():
         time.sleep(int(os.environ.get('PAUSE', 60)))
         with ThreadPoolExecutor(8) as ex: now.update(zip([s[0] for s in sus], ex.map(look, [s[0] for s in sus])))
         sus = [s for s in sus if odd(s[0])]
+    # Servers sometimes answer the Googlebot check of this runner differently on every site: then judge only the normal page.
+    bots = [d for d in now if now[d]['bad'] == 'bot-page']
+    if len(bots) > 12:
+        for d in bots: now[d]['bad'] = ''
+        sus = [s for s in sus if odd(s[0])]; print('bot check not usable on this runner:', len(bots))
     print('reasons:', dict(Counter(odd(s[0]) for s in sus)))
     # Many sites at once is usually the network of this runner. Act only when it is still so in the third round.
     mass = old.get('_mass', 0) + 1 if len(sus) > 12 else 0
