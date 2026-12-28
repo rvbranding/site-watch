@@ -20,8 +20,8 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: state.json
-          key: state-${{ github.run_id }}
-          restore-keys: state-
+          key: state2-${{ github.run_id }}
+          restore-keys: state2-
       - name: Look at every site
         run: python3 watch.py
         env:
@@ -31,7 +31,7 @@ jobs:
         if: always()
         with:
           path: state.json
-          key: state-${{ github.run_id }}
+          key: state2-${{ github.run_id }}
       - name: Keep the schedule switched on
         run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/watch.yml/enable
         env:
